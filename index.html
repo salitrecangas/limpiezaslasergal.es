@@ -123,9 +123,9 @@
    {
     "@type": "Offer",
     "name": "Limpieza láser de madera",
-    "price": "8",
+    "price": "12",
     "priceCurrency": "EUR",
-    "description": "Desde 8 € por m², sin IVA."
+    "description": "Desde 12 € por m², sin IVA."
    },
    {
     "@type": "Offer",
@@ -143,10 +143,10 @@
    },
    {
     "@type": "Offer",
-    "name": "Piedra artística y monumentos",
-    "price": "28",
+    "name": "Esculturas en piedra, hierro o madera",
+    "price": "40",
     "priceCurrency": "EUR",
-    "description": "Desde 28 € por m², sin IVA."
+    "description": "Desde 40 € por m², sin IVA."
    },
    {
     "@type": "Offer",
@@ -305,9 +305,26 @@ figcaption b{display:block;color:var(--ink);font-weight:600;letter-spacing:.05em
 footer{padding-block:36px;font-size:13px;color:var(--faint);line-height:1.7}
 footer .wrap>p+p{margin-top:12px}
 
-/* ---------- botón flotante ---------- */
-.float{position:fixed;z-index:9;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 22px rgba(0,0,0,.28)}
-@media (min-width:821px){.float{display:none}}
+/* ---------- botón flotante de WhatsApp ---------- */
+.wa{position:fixed;z-index:12;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;max-width:calc(100vw - 36px)}
+.wa-btn{order:2;position:relative;flex:none;width:64px;height:64px;border-radius:50%;background:#2BE07C;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 8px 30px rgba(43,224,124,.5),0 6px 18px rgba(0,0,0,.28)}
+.wa-btn svg{position:relative;z-index:1;width:34px;height:34px;fill:#FFFFFF;animation:wa-nudge 5s ease-in-out infinite;transform-origin:50% 60%}
+.wa-ring{position:absolute;inset:0;border-radius:50%;background:#2BE07C;animation:wa-pulse 2.6s ease-out infinite}
+@keyframes wa-pulse{0%{transform:scale(1);opacity:.5}70%,100%{transform:scale(1.75);opacity:0}}
+@keyframes wa-nudge{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-14deg)}92%{transform:rotate(12deg)}95%{transform:rotate(-7deg)}}
+.wa-msg{order:1;position:relative;background:#FFFFFF;color:#121214;border:1px solid rgba(0,0,0,.07);border-radius:13px;padding:12px 34px 12px 15px;box-shadow:0 12px 34px rgba(0,0,0,.3);font-size:14px;line-height:1.38;max-width:228px;min-width:0}
+.wa-msg strong{display:block;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:-.01em;color:#121214}
+.wa-msg span{color:#55514C}
+.wa-msg::after{content:"";position:absolute;right:-7px;bottom:21px;width:12px;height:12px;background:#FFFFFF;border-right:1px solid rgba(0,0,0,.07);border-bottom:1px solid rgba(0,0,0,.07);transform:rotate(-45deg)}
+.wa-x{position:absolute;top:4px;right:5px;width:24px;height:24px;border:0;background:transparent;color:#9A948D;font-size:18px;line-height:1;cursor:pointer;border-radius:50%}
+.wa-x:hover{color:#121214}
+.wa[data-closed="1"] .wa-msg{display:none}
+@media (max-width:560px){
+  .wa{flex-direction:column;align-items:flex-end;gap:10px}
+  .wa-msg{max-width:min(262px,calc(100vw - 40px))}
+  .wa-msg::after{right:25px;bottom:-7px;transform:rotate(45deg)}
+}
+@media (prefers-reduced-motion:reduce){.wa-ring{animation:none;opacity:0}.wa-btn svg{animation:none}}
 
 @media (max-width:820px){
   .hero{padding-block:52px 40px}
@@ -418,10 +435,10 @@ footer .wrap>p+p{margin-top:12px}
     <p>Estos son los precios de partida. El de tu pieza depende de cuántas capas tenga encima y de lo accesible que sea, y te lo digo cerrado con una foto.</p>
   </div>
   <div class="tarifa">
-    <div class="trow"><span class="n">Madera<small>Muebles, puertas, vigas, talla. Barniz, pintura y pátina.</small></span><span class="p">desde 8 €<small>por m²</small></span></div>
+    <div class="trow"><span class="n">Madera<small>Muebles, puertas, vigas y talla. Barniz, pintura y pátina.</small></span><span class="p">desde 12 €<small>por m²</small></span></div>
     <div class="trow"><span class="n">Piedra<small>Granito, cantería y fachada. Musgo, verdín, liquen y costra.</small></span><span class="p">desde 12 €<small>por m²</small></span></div>
     <div class="trow"><span class="n">Grafiti<small>Sobre hormigón, piedra o metal, sin velo ni sombra de limpieza.</small></span><span class="p">desde 20 €<small>por m²</small></span></div>
-    <div class="trow"><span class="n">Piedra artística y monumentos<small>Relieve, escudos, lápidas y escultura. Va más despacio y con más cuidado.</small></span><span class="p">desde 28 €<small>por m²</small></span></div>
+    <div class="trow"><span class="n">Esculturas<small>En piedra, hierro o madera. Relieve, escudos y lápidas. Va despacio, a mano y con prueba previa siempre.</small></span><span class="p">desde 40 €<small>por m²</small></span></div>
     <div class="trow"><span class="n">Óxido tipo 1 · superficial<small>Capa fina. El metal está sano debajo y sale en una pasada.</small></span><span class="p">desde 60 €<small>por m²</small></span></div>
     <div class="trow"><span class="n">Óxido tipo 2 · picado<small>El óxido ya ha comido el metal: hay picadura y pérdida de material. Necesita varias pasadas.</small></span><span class="p">desde 80 €<small>por m²</small></span></div>
   </div>
@@ -489,14 +506,27 @@ footer .wrap>p+p{margin-top:12px}
   <p>Las imágenes de esta página son ejemplos de resultados obtenidos con esta técnica.</p>
 </div></footer>
 
-<a class="btn float" href="https://wa.me/34619200588?text=Hola%2C%20tengo%20una%20pieza%20para%20limpiar.%20Te%20mando%20la%20foto%3A" target="_blank" rel="noopener">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.9 2 2.8 5.9 2.8 10.7c0 2.3 1 4.4 2.5 5.9l-.9 3.6a.6.6 0 0 0 .86.68l3.6-1.8c1 .3 2.1.45 3.19.45 5.1 0 9.2-3.9 9.2-8.73S17.1 2 12 2Z"/></svg>
-  Mándame una foto
-</a>
+<div class="wa" id="wa">
+  <div class="wa-msg">
+    <button class="wa-x" type="button" id="wa-x" aria-label="Cerrar el aviso">×</button>
+    <strong>Mándanos una foto</strong>
+    <span>y te tasamos la pieza sin compromiso</span>
+  </div>
+  <a class="wa-btn" href="https://wa.me/34619200588?text=Hola%2C%20tengo%20una%20pieza%20para%20limpiar.%20Te%20mando%20la%20foto%3A" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp al 619 20 05 88">
+    <span class="wa-ring" aria-hidden="true"></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.9 2 2.8 5.9 2.8 10.7c0 2.3 1 4.4 2.5 5.9l-.9 3.6a.6.6 0 0 0 .86.68l3.6-1.8c1 .3 2.1.45 3.19.45 5.1 0 9.2-3.9 9.2-8.73S17.1 2 12 2Z"/></svg>
+  </a>
+</div>
 
 <script>
 (function(){
   "use strict";
+  var wa = document.getElementById("wa"), wax = document.getElementById("wa-x");
+  try{ if(sessionStorage.getItem("wa-msg") === "off") wa.dataset.closed = "1"; }catch(e){}
+  if(wax) wax.addEventListener("click", function(){
+    wa.dataset.closed = "1";
+    try{ sessionStorage.setItem("wa-msg", "off"); }catch(e){}
+  });
   document.querySelectorAll("[data-copy]").forEach(function(b){
     var orig = b.textContent;
     b.addEventListener("click", function(){
