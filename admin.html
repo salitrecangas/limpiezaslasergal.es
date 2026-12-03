@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generador de páginas · Lasergal</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#F7F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,800;1,800&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap">
+</head>
+<body>
+<style>
+/* Banco de trabajo: formulario a la izquierda, código a la derecha. Misma paleta que la web. */
+:root{
+  --paper:#F7F4EF;--paper-2:#EFEAE2;--ink:#121214;--ink-soft:#5E5A55;--faint:#948E87;
+  --rule:#DED7CC;--oxide:#C93D17;--oxide-soft:#FBEAE4;--green:#2A6341;--warn:#9A6B00;
+  --field:#FFFFFF;--code:#17171A;--code-fg:#D8D3CB;
+  --display:"Archivo",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111113;--paper-2:#1A1A1D;--ink:#F2EEE8;--ink-soft:#A9A39B;--faint:#7A746C;
+  --rule:#2C2C30;--oxide:#FF6A3C;--oxide-soft:#2A1510;--green:#7FBE97;--warn:#E0B65C;
+  --field:#1D1D21;--code:#09090B;--code-fg:#CFCAC2;color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#111113;--paper-2:#1A1A1D;--ink:#F2EEE8;--ink-soft:#A9A39B;--faint:#7A746C;
+  --rule:#2C2C30;--oxide:#FF6A3C;--oxide-soft:#2A1510;--green:#7FBE97;--warn:#E0B65C;
+  --field:#1D1D21;--code:#09090B;--code-fg:#CFCAC2;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.025em;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lab{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--oxide)}
+
+header.top{border-bottom:1px solid var(--rule);background:var(--paper-2)}
+header.top .wrap{padding-block:26px}
+header.top h1{font-size:clamp(26px,4vw,38px);margin-top:10px}
+header.top p{margin-top:10px;color:var(--ink-soft);max-width:70ch}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.wrap.main{padding-block:28px 64px}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+.panel{background:var(--paper-2);border:1px solid var(--rule);border-radius:6px;padding:22px;min-width:0}
+.panel>h2{font-size:19px;margin-bottom:4px}
+.panel>.hint{font-size:14px;color:var(--ink-soft);margin-bottom:18px}
+
+.f{margin-bottom:17px;min-width:0}
+.f label{display:block;font-family:var(--display);font-weight:600;font-size:14px;margin-bottom:5px}
+.f .sub{font-size:13px;color:var(--faint);margin:-2px 0 6px;line-height:1.45}
+.f input[type=text],.f textarea,.f select{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font-family:var(--body);font-size:15px;line-height:1.5}
+.f textarea{resize:vertical;min-height:90px}
+.f input:focus,.f textarea:focus,.f select:focus{outline:2px solid var(--oxide);outline-offset:1px;border-color:var(--oxide)}
+.f .count{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:5px;display:flex;gap:8px}
+.f .count b{font-weight:600}
+.count.ok b{color:var(--green)}
+.count.warn b{color:var(--warn)}
+.count.bad b{color:var(--oxide)}
+.pre{font-family:var(--mono);font-size:13px;color:var(--faint)}
+
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:4px}
+.pic{position:relative;border:2px solid var(--rule);border-radius:5px;overflow:hidden;cursor:pointer;background:var(--field)}
+.pic input{position:absolute;opacity:0;pointer-events:none}
+.pic img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.pic span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:5px 6px;color:var(--ink-soft);text-align:center}
+.pic:has(input:checked){border-color:var(--oxide)}
+.pic:has(input:checked) span{background:var(--oxide);color:#fff}
+.pic:has(input:focus-visible){outline:2px solid var(--oxide);outline-offset:2px}
+
+.serp{background:var(--field);border:1px solid var(--rule);border-radius:6px;padding:15px 16px;margin-bottom:18px}
+.serp .u{font-family:var(--body);font-size:12.5px;color:var(--ink-soft);overflow-wrap:anywhere}
+.serp .t{font-family:var(--body);font-size:19px;line-height:1.3;color:#1a0dab;margin-top:3px;overflow-wrap:anywhere}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .serp .t{color:#8ab4f8}}
+:root[data-theme="dark"] .serp .t{color:#8ab4f8}
+.serp .d{font-size:14px;color:var(--ink-soft);margin-top:4px;line-height:1.45}
+
+.out{position:relative}
+.out textarea{width:100%;min-height:360px;background:var(--code);color:var(--code-fg);border:1px solid var(--rule);border-radius:5px;padding:14px;font-family:var(--mono);font-size:12px;line-height:1.5;resize:vertical;white-space:pre}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button.b{font-family:var(--display);font-weight:800;font-size:14px;border:1.5px solid var(--oxide);background:var(--oxide);color:#fff;border-radius:4px;padding:10px 16px;cursor:pointer}
+button.b.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+button.b:hover{filter:brightness(1.07)}
+.fileline{font-family:var(--mono);font-size:13px;background:var(--field);border:1px solid var(--rule);border-radius:4px;padding:9px 12px;overflow-wrap:anywhere}
+
+ol.steps{margin:14px 0 0;padding-left:20px;font-size:15px;color:var(--ink-soft)}
+ol.steps li{margin-bottom:9px}
+ol.steps b{color:var(--ink);font-weight:600}
+ol.steps code{font-family:var(--mono);font-size:13px;background:var(--field);border:1px solid var(--rule);border-radius:3px;padding:1px 5px}
+
+.tip{border-left:3px solid var(--oxide);padding:3px 0 3px 16px;margin:18px 0 0;font-size:14.5px;color:var(--ink-soft)}
+.tip b{color:var(--ink);font-weight:600}
+details{margin-top:16px;border-top:1px solid var(--rule);padding-top:14px}
+summary{font-family:var(--display);font-weight:600;font-size:15px;cursor:pointer}
+details ul{margin:12px 0 0;padding-left:19px;font-size:14.5px;color:var(--ink-soft)}
+details li{margin-bottom:7px}
+details code{font-family:var(--mono);font-size:13px}
+
+/* ---------- publicar ---------- */
+.pub{margin-top:24px;border:1px solid var(--rule);border-radius:6px;background:var(--field);padding:18px}
+.pub h3{font-family:var(--display);font-weight:800;font-size:17px;margin:0 0 4px;letter-spacing:-.02em}
+.pub .hint{font-size:13.5px;color:var(--ink-soft);margin-bottom:15px}
+.kline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+.pub input[type=password],.pub input[type=text]{flex:1 1 230px;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font-family:var(--mono);font-size:13px}
+.pub input:focus{outline:2px solid var(--oxide);outline-offset:1px;border-color:var(--oxide)}
+.pub .b[disabled]{opacity:.5;cursor:default}
+.log{margin-top:14px;font-family:var(--mono);font-size:12.5px;line-height:1.75;max-height:210px;overflow:auto}
+.log div{padding-left:19px;position:relative;overflow-wrap:anywhere}
+.log div::before{position:absolute;left:0}
+.log .i{color:var(--ink-soft)}
+.log .i::before{content:"\00b7";color:var(--faint)}
+.log .ok{color:var(--green)}
+.log .ok::before{content:"\2713"}
+.log .er{color:var(--oxide)}
+.log .er::before{content:"\2715"}
+.pub .warn{margin-top:14px;border-left:3px solid var(--oxide);padding-left:15px;font-size:13.5px;color:var(--ink-soft);line-height:1.55}
+.pub .warn b{color:var(--ink);font-weight:600}
+.pub details{border:0;padding-top:0;margin-top:14px}
+.pub summary{font-size:14px}
+.pub details ol{margin:12px 0 0;padding-left:20px;font-size:14px;color:var(--ink-soft)}
+.pub details li{margin-bottom:8px}
+.pub details b{color:var(--ink);font-weight:600}
+.pub details code{font-family:var(--mono);font-size:12.5px;background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:1px 5px}
+
+</style>
+
+<header class="top"><div class="wrap">
+  <p class="lab">Lasergal · SEO</p>
+  <h1>Generador de páginas</h1>
+  <p>Rellena los campos y abajo sale el archivo HTML entero, con tu metatítulo y tu metadescripción. Lo copias, lo pegas en GitHub y tienes una página nueva. Una página por servicio y por pueblo: así es como se sale en Google.</p>
+</div></header>
+
+<div class="wrap main"><div class="cols">
+
+  <div class="panel">
+    <h2>1 · Lo que ve Google</h2>
+    <p class="hint">Esto es lo único que la gente lee antes de decidir si entra.</p>
+
+    <div class="serp">
+      <div class="u">limpiezaslasergal.es › <span id="p-slug">pagina</span></div>
+      <div class="t" id="p-title">Metatítulo de la página</div>
+      <div class="d" id="p-desc">Aquí va la metadescripción, que es el texto gris que sale debajo del título en los resultados de búsqueda.</div>
+    </div>
+
+    <div class="f">
+      <label for="slug">Nombre del archivo</label>
+      <p class="sub">Solo minúsculas y guiones. Mete la búsqueda que quieres ganar.</p>
+      <input type="text" id="slug" value="borrado-grafitis-vigo">
+      <div class="count"><span class="pre" id="urlpre">limpiezaslasergal.es/borrado-grafitis-vigo.html</span></div>
+    </div>
+
+    <div class="f">
+      <label for="mtitle">Metatítulo</label>
+      <p class="sub">Lo que sale en azul. Empieza por lo que busca la gente y acaba con la marca.</p>
+      <input type="text" id="mtitle" value="Borrado de grafitis en Vigo sin químicos | Lasergal">
+      <div class="count" id="c-title"><span>Caracteres:</span><b>0</b><span id="c-title-n"></span></div>
+    </div>
+
+    <div class="f">
+      <label for="mdesc">Metadescripción</label>
+      <p class="sub">No posiciona, pero decide si pinchan. Mete el beneficio y una llamada a la acción.</p>
+      <textarea id="mdesc" style="min-height:76px">Quitamos grafitis de hormigón, piedra y metal en Vigo con láser: sin abrasivo, sin disolventes y sin dañar el soporte. Mándanos una foto y te tasamos sin compromiso.</textarea>
+      <div class="count" id="c-desc"><span>Caracteres:</span><b>0</b><span id="c-desc-n"></span></div>
+    </div>
+
+    <h2 style="margin-top:26px">2 · La página</h2>
+    <p class="hint">Lo que lee quien ya ha entrado.</p>
+
+    <div class="f">
+      <label for="municipio">Municipio o zona</label>
+      <p class="sub">Sale arriba y se lo decimos a Google en los datos del negocio.</p>
+      <input type="text" id="municipio" value="Vigo">
+    </div>
+
+    <div class="f">
+      <label for="h1a">Titular grande, primera línea</label>
+      <input type="text" id="h1a" value="El grafiti se va.">
+    </div>
+
+    <div class="f">
+      <label for="h1b">Titular grande, segunda línea</label>
+      <p class="sub">Esta sale en naranja. Déjala vacía si no la quieres.</p>
+      <input type="text" id="h1b" value="La pared no.">
+    </div>
+
+    <div class="f">
+      <label for="intro">Entradilla</label>
+      <p class="sub">Dos o tres frases. Di qué haces y dónde.</p>
+      <textarea id="intro" style="min-height:76px">Limpiamos pintadas sobre hormigón, granito, ladrillo y metal en Vigo y alrededores. El pulso de luz levanta la pintura y se para en el material, así que no queda ni velo ni la sombra de limpio que dejan los químicos.</textarea>
+    </div>
+
+    <div class="f">
+      <label for="cuerpo">Texto de la página</label>
+      <p class="sub">Escribe normal. Una línea que empiece por <code>## </code> se convierte en subtítulo, una que empiece por <code>- </code> en punto de lista, y <code>**así**</code> se pone en negrita. Separa los párrafos con una línea en blanco.</p>
+      <textarea id="cuerpo" style="min-height:230px">## Por qué el láser y no un químico
+
+Los decapantes de pintada se comen el grafiti, pero también atacan el poro de la piedra y dejan un cerco más claro que se nota desde la acera. El láser trabaja seco: arranca la capa de pintura y se detiene en el material.
+
+- Sin disolventes ni agua a presión
+- Sin arena ni lodos que haya que retirar
+- Sin cerco ni zona de limpio alrededor
+
+## Dónde trabajamos en Vigo
+
+Nos movemos por todo el municipio y el entorno: Bouzas, Teis, Coia, Navia, Balaídos y los polígonos. Si la pared da a la calle, trabajamos con la zona acotada y el extractor con filtro puesto.
+
+## Qué cuesta
+
+El borrado de grafiti sale **desde 20 € por metro cuadrado, sin IVA**. El precio final depende de las capas de pintura y de lo accesible que esté la pared. El desplazamiento se presupuesta aparte y la corriente la pone el cliente.
+
+Antes de dar un precio cerrado hacemos una prueba en una esquina escondida y te la enseñamos. Si no convence, ahí se queda y no se cobra nada.</textarea>
+    </div>
+
+    <div class="f">
+      <label>Fotos (elige hasta cuatro)</label>
+      <p class="sub">Son las que ya están subidas en la carpeta <code>img</code>.</p>
+      <div class="pics" id="pics"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3 · El archivo</h2>
+    <p class="hint">Se actualiza solo mientras escribes.</p>
+    <div class="out">
+      <textarea id="code" readonly spellcheck="false"></textarea>
+    </div>
+    <div class="row">
+      <button class="b" type="button" id="copy">Copiar el código</button>
+      <button class="b ghost" type="button" id="copysm">Copiar la línea del sitemap</button>
+    </div>
+
+    <div class="pub">
+      <h3>Publicar directamente</h3>
+      <p class="hint">Rellenas arriba, le das al botón y la página sube sola al repositorio con su línea del sitemap. La llave se guarda solo en este navegador.</p>
+      <div class="kline">
+        <input type="password" id="tok" placeholder="Llave de GitHub (github_pat_…)" autocomplete="off" spellcheck="false">
+        <button class="b ghost" type="button" id="forget">Olvidar llave</button>
+      </div>
+      <div class="kline">
+        <input type="text" id="repo" value="salitrecangas/limpiezaslasergal.es" spellcheck="false" aria-label="Repositorio">
+      </div>
+      <div class="row">
+        <button class="b" type="button" id="pub">Publicar la página</button>
+      </div>
+      <div class="log" id="log"></div>
+      <p class="warn"><b>La llave es una contraseña.</b> Abre tu repositorio y nada más, pero no la pegues en ningún otro sitio ni se la mandes a nadie. Si alguna vez dudas, la borras en GitHub y creas otra en un minuto.</p>
+      <details>
+        <summary>Cómo sacar la llave (solo la primera vez)</summary>
+        <ol>
+          <li>En GitHub, tu foto arriba a la derecha → <b>Settings</b>.</li>
+          <li>Abajo del todo del menú izquierdo: <b>Developer settings</b>.</li>
+          <li><b>Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+          <li>Nombre: <code>lasergal-web</code>. Caducidad: la que quieras, un año está bien.</li>
+          <li>En <b>Repository access</b> marca <b>Only select repositories</b> y elige <code>limpiezaslasergal.es</code>. Solo ese.</li>
+          <li>En <b>Permissions → Repository permissions</b>, busca <b>Contents</b> y ponlo en <b>Read and write</b>. Lo demás déjalo como está.</li>
+          <li><b>Generate token</b>, cópiala y pégala aquí arriba. GitHub solo te la enseña una vez.</li>
+        </ol>
+      </details>
+    </div>
+
+    <h2 style="margin-top:28px;font-size:17px">Si prefieres hacerlo a mano</h2>
+    <ol class="steps">
+      <li>En tu repositorio de GitHub: <b>Add file → Create new file</b>.</li>
+      <li>En el nombre del archivo escribe <span class="fileline" id="fname" style="display:inline-block;padding:3px 8px">borrado-grafitis-vigo.html</span></li>
+      <li>Pega el código en el recuadro grande y dale a <b>Commit changes</b>.</li>
+      <li>Abre <code>sitemap.xml</code> en el repo, pincha el lápiz, pega la línea del sitemap <b>justo antes</b> de <code>&lt;/urlset&gt;</code> y guarda.</li>
+      <li>En <b>Google Search Console</b>, pega la dirección nueva arriba y pulsa <b>Solicitar indexación</b>.</li>
+    </ol>
+
+    <div class="tip"><b>Una página al mes es suficiente.</b> Diez páginas flojas de golpe valen menos que una buena cada mes. Google mira si la página responde de verdad a la búsqueda, no cuántas tienes.</div>
+
+    <details>
+      <summary>Cómo elegir de qué va cada página</summary>
+      <ul>
+        <li><b>Una búsqueda, una página.</b> «Borrado de grafitis Vigo» y «Quitar óxido Vigo» son dos páginas, nunca una con las dos cosas.</li>
+        <li><b>Servicio + pueblo.</b> Esa es la fórmula: <code>borrado-grafitis-vigo</code>, <code>restauracion-piedra-pontevedra</code>, <code>limpieza-laser-barcos-baiona</code>.</li>
+        <li><b>Metatítulo:</b> por debajo de 60 caracteres o Google lo corta. La búsqueda primero, la marca al final.</li>
+        <li><b>Metadescripción:</b> entre 120 y 155. Que acabe en una invitación a escribir.</li>
+        <li><b>Cada página con texto propio.</b> Copiar y cambiar el nombre del pueblo es lo único que Google penaliza de verdad aquí.</li>
+        <li><b>Nombra el sitio por dentro:</b> los barrios, los polígonos, el puerto. Eso es lo que te hace salir en las búsquedas locales.</li>
+      </ul>
+    </details>
+  </div>
+
+</div></div>
+
+<script>
+(function(){
+  "use strict";
+  var WA = "https://wa.me/34619200588?text=Hola%2C%20tengo%20una%20pieza%20para%20limpiar.%20Te%20mando%20la%20foto%3A";
+  var SITE = "https://limpiezaslasergal.es";
+  var IMGS = [
+    ["mueble","Madera","Aparador de castaño medio decapado"],
+    ["puerta","Talla","Puerta tallada a medio limpiar"],
+    ["abeja","Cantería","Relieve de piedra con una mitad limpia"],
+    ["cantera","Piedra","Granito con el musgo retirado en parte"],
+    ["grafiti","Hormigón","Borrado de grafiti sobre un muro"],
+    ["placa","Metal","Placa metálica a medio decapar"],
+    ["tapa","Fundición","Tapa de hierro con una mitad limpia"],
+    ["fogon","Acero","Quemador de acero medio limpio"]
+  ];
+  var DEF = ["grafiti","cantera","placa"];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var ids = ["slug","mtitle","mdesc","municipio","h1a","h1b","intro","cuerpo"];
+
+  // galería de selección
+  var pics = $("pics");
+  IMGS.forEach(function(im){
+    var l = document.createElement("label");
+    l.className = "pic";
+    l.innerHTML = '<input type="checkbox" value="' + im[0] + '"' + (DEF.indexOf(im[0]) >= 0 ? " checked" : "") + '>' +
+                  '<img src="' + SITE + '/img/' + im[0] + '.jpg" alt="' + im[2] + '" loading="lazy">' +
+                  '<span>' + im[1] + '</span>';
+    pics.appendChild(l);
+  });
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function slugify(s){
+    return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70) || "pagina";
+  }
+  function inline(s){
+    return esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  }
+  function body(txt){
+    var out = [], list = null;
+    String(txt).split(/\n/).forEach(function(raw){
+      var l = raw.trim();
+      if(!l){ if(list){ out.push("<ul>" + list.join("") + "</ul>"); list = null; } return; }
+      if(l.indexOf("## ") === 0){
+        if(list){ out.push("<ul>" + list.join("") + "</ul>"); list = null; }
+        out.push("<h2>" + inline(l.slice(3)) + "</h2>");
+      } else if(l.indexOf("- ") === 0){
+        (list = list || []).push("<li>" + inline(l.slice(2)) + "</li>");
+      } else {
+        if(list){ out.push("<ul>" + list.join("") + "</ul>"); list = null; }
+        out.push("<p>" + inline(l) + "</p>");
+      }
+    });
+    if(list) out.push("<ul>" + list.join("") + "</ul>");
+    return out.join("\n    ");
+  }
+
+  var CSS = [
+':root{--paper:#F7F4EF;--paper-2:#EFEAE2;--ink:#121214;--ink-soft:#5E5A55;--faint:#948E87;--rule:#DED7CC;--oxide:#C93D17;--band:#2A6341;--band-fg:#F2F7F3;--deep:#141416;--deep-2:#1E1E21;--deep-fg:#F7F4EF;--deep-mut:#B5AFA7;--deep-faint:#8B857D;--deep-rule:#36363B;--display:"Archivo",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}',
+'@media (prefers-color-scheme:dark){:root{--paper:#111113;--paper-2:#1A1A1D;--ink:#F2EEE8;--ink-soft:#A9A39B;--faint:#7A746C;--rule:#2C2C30;--oxide:#FF6A3C;--band:#18271E;--deep:#1A1A1D;--deep-2:#232327;color-scheme:dark}}',
+'*{box-sizing:border-box}',
+'body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}',
+'h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.025em;margin:0;text-wrap:balance}',
+'p{margin:0}img{display:block;max-width:100%}a{color:inherit}',
+'.wrap{max-width:1060px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}',
+'.lab{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--oxide);margin:0 0 14px}',
+':focus-visible{outline:3px solid var(--oxide);outline-offset:3px}',
+'.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--paper);border-bottom:1px solid var(--rule)}',
+'.nav-in{display:flex;align-items:center;gap:12px;padding-block:11px}',
+'.brand{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}',
+'.brand em{font-style:normal;color:var(--oxide)}',
+'.tagline{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}',
+'.btn{font-family:var(--display);font-weight:800;font-size:15px;border:1.5px solid var(--oxide);background:var(--oxide);color:#fff;border-radius:4px;padding:11px 17px;text-decoration:none;display:inline-flex;align-items:center;gap:9px;line-height:1.1;white-space:nowrap}',
+'.btn svg{width:17px;height:17px;fill:currentColor}',
+'.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}',
+'.btn.lg{font-size:17px;padding:14px 22px}',
+'.nav .btn{margin-left:auto}',
+'.hero{padding-block:70px 46px;border-bottom:1px solid var(--rule)}',
+'.hero h1{font-size:clamp(40px,7.6vw,84px);font-style:italic;line-height:.96;text-transform:uppercase}',
+'.hero h1 span{color:var(--oxide)}',
+'.hero .sub{margin-top:24px;max-width:50ch;font-size:clamp(17px,2vw,20px);color:var(--ink-soft)}',
+'.acts{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}',
+'.micro{font-family:var(--mono);font-size:12px;color:var(--faint)}',
+'.ecoband{background:var(--band);color:var(--band-fg)}',
+'.ecoband .wrap{padding-block:14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;text-align:center}',
+'.ecoband b{font-family:var(--display);font-weight:800;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase}',
+'.ecoband i{font-style:normal;opacity:.5;padding:0 9px}',
+'section{padding-block:60px;border-bottom:1px solid var(--rule)}',
+'.prose{max-width:66ch}',
+'.prose h2{font-size:clamp(25px,3.6vw,34px);line-height:1.1;margin:40px 0 14px}',
+'.prose h2:first-child{margin-top:0}',
+'.prose p{margin-bottom:16px;color:var(--ink-soft)}',
+'.prose strong{color:var(--ink);font-weight:600}',
+'.prose ul{margin:0 0 20px;padding-left:19px;color:var(--ink-soft)}',
+'.prose li{margin-bottom:7px}.prose li::marker{color:var(--oxide)}',
+'.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}',
+'figure{margin:0;min-width:0}',
+'figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px;background:var(--paper-2)}',
+'figcaption{margin-top:9px;font-family:var(--mono);font-size:12px;color:var(--ink-soft)}',
+'.note{margin-top:22px;font-size:13.5px;color:var(--faint);font-style:italic}',
+'.contact{background:var(--deep);color:var(--deep-fg);border-bottom:0}',
+'.contact h2{font-size:clamp(28px,4.4vw,42px);font-style:italic;text-transform:uppercase;line-height:1.02}',
+'.contact>.wrap>p{color:var(--deep-mut);margin-top:16px;max-width:52ch}',
+'.card{margin-top:28px;background:var(--deep-2);border:1px solid var(--deep-rule);border-radius:5px;padding:24px;max-width:540px}',
+'.card .k{font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--deep-faint)}',
+'.num{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,40px);letter-spacing:-.025em;margin-top:6px;font-variant-numeric:tabular-nums}',
+'.card .row{margin-top:18px}',
+'.zones{margin-top:30px;font-family:var(--mono);font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--deep-faint);line-height:2.1;max-width:60ch}',
+'footer{padding-block:34px;font-size:13px;color:var(--faint);line-height:1.7}',
+'footer p+p{margin-top:12px}',
+'.wa{position:fixed;z-index:12;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;max-width:calc(100vw - 36px)}',
+'.wa-btn{order:2;position:relative;flex:none;width:64px;height:64px;border-radius:50%;background:#2BE07C;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 8px 30px rgba(43,224,124,.5),0 6px 18px rgba(0,0,0,.28)}',
+'.wa-btn svg{position:relative;z-index:1;width:34px;height:34px;fill:#FFFFFF;animation:wa-nudge 5s ease-in-out infinite;transform-origin:50% 60%}',
+'.wa-ring{position:absolute;inset:0;border-radius:50%;background:#2BE07C;animation:wa-pulse 2.6s ease-out infinite}',
+'@keyframes wa-pulse{0%{transform:scale(1);opacity:.5}70%,100%{transform:scale(1.75);opacity:0}}',
+'@keyframes wa-nudge{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-14deg)}92%{transform:rotate(12deg)}95%{transform:rotate(-7deg)}}',
+'.wa-msg{order:1;position:relative;background:#FFFFFF;color:#121214;border:1px solid rgba(0,0,0,.07);border-radius:13px;padding:12px 15px;box-shadow:0 12px 34px rgba(0,0,0,.3);font-size:14px;line-height:1.38;max-width:228px}',
+'.wa-msg strong{display:block;font-family:var(--display);font-weight:800;font-size:15px;color:#121214}',
+'.wa-msg span{color:#55514C}',
+'.wa-msg::after{content:"";position:absolute;right:-7px;bottom:21px;width:12px;height:12px;background:#FFFFFF;border-right:1px solid rgba(0,0,0,.07);border-bottom:1px solid rgba(0,0,0,.07);transform:rotate(-45deg)}',
+'@media (max-width:560px){.wa{flex-direction:column;align-items:flex-end;gap:10px}.wa-msg{max-width:min(262px,calc(100vw - 40px))}.wa-msg::after{right:25px;bottom:-7px;transform:rotate(45deg)}}',
+'@media (max-width:820px){.hero{padding-block:46px 34px}section{padding-block:46px}.tagline{display:none}}',
+'@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
+  ].join("\n");
+
+  var BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.9 2 2.8 5.9 2.8 10.7c0 2.3 1 4.4 2.5 5.9l-.9 3.6a.6.6 0 0 0 .86.68l3.6-1.8c1 .3 2.1.45 3.19.45 5.1 0 9.2-3.9 9.2-8.73S17.1 2 12 2Z"/></svg>';
+
+  function build(){
+    var slug = slugify($("slug").value);
+    var url  = SITE + "/" + slug + ".html";
+    var t    = $("mtitle").value.trim();
+    var d    = $("mdesc").value.trim().replace(/\s+/g," ");
+    var mun  = $("municipio").value.trim();
+    var h1a  = $("h1a").value.trim();
+    var h1b  = $("h1b").value.trim();
+    var intro= $("intro").value.trim();
+
+    var chosen = Array.prototype.slice.call(pics.querySelectorAll("input:checked")).slice(0,4)
+      .map(function(i){ return IMGS.filter(function(x){ return x[0] === i.value; })[0]; });
+
+    var figs = chosen.map(function(im){
+      return '      <figure><img src="img/' + im[0] + '.jpg" alt="' + esc(im[2] + " — " + mun) +
+             '" loading="lazy"><figcaption>' + esc(im[1]) + '</figcaption></figure>';
+    }).join("\n");
+
+    var ld = {
+      "@context":"https://schema.org","@type":"Service",
+      "name": t.split("|")[0].trim(),
+      "description": d,
+      "serviceType": h1a,
+      "areaServed": {"@type":"City","name": mun},
+      "url": url,
+      "provider": {
+        "@type":"ProfessionalService","name":"Lasergal","@id": SITE + "/#lasergal",
+        "url": SITE, "telephone":"+34619200588", "priceRange":"€€",
+        "address":{"@type":"PostalAddress","addressLocality":"Vigo","addressRegion":"Pontevedra","addressCountry":"ES"}
+      }
+    };
+
+    var h1html = esc(h1a) + (h1b ? "<br><span>" + esc(h1b) + "</span>" : "");
+
+    return [
+'<!doctype html>',
+'<html lang="es">',
+'<head>',
+'<meta charset="utf-8">',
+'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+'<title>' + esc(t) + '</title>',
+'<meta name="description" content="' + esc(d) + '">',
+'<link rel="canonical" href="' + url + '">',
+'<meta name="robots" content="index, follow, max-image-preview:large">',
+'<meta name="theme-color" content="#F7F4EF" media="(prefers-color-scheme: light)">',
+'<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">',
+'<meta name="geo.region" content="ES-PO">',
+'<meta name="geo.placename" content="' + esc(mun) + '">',
+'<meta property="og:type" content="article">',
+'<meta property="og:locale" content="es_ES">',
+'<meta property="og:site_name" content="Lasergal">',
+'<meta property="og:title" content="' + esc(t) + '">',
+'<meta property="og:description" content="' + esc(d) + '">',
+'<meta property="og:url" content="' + url + '">',
+'<meta property="og:image" content="' + SITE + '/og.jpg">',
+'<meta name="twitter:card" content="summary_large_image">',
+'<meta name="twitter:image" content="' + SITE + '/og.jpg">',
+'<link rel="icon" href="/favicon-32.png" sizes="32x32">',
+'<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+'<link rel="preconnect" href="https://fonts.googleapis.com">',
+'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,800;1,800&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap">',
+'<script type="application/ld+json">',
+JSON.stringify(ld, null, 1),
+'<\/script>',
+'<style>',
+CSS,
+'</style>',
+'</head>',
+'<body>',
+'',
+'<nav class="nav"><div class="wrap nav-in">',
+'  <a class="brand" href="/">LASER<em>GAL</em></a>',
+'  <span class="tagline">Limpieza láser · sin químicos</span>',
+'  <a class="btn" href="' + WA + '" target="_blank" rel="noopener">' + BUBBLE + ' WhatsApp</a>',
+'</div></nav>',
+'',
+'<header class="hero"><div class="wrap">',
+'  <p class="lab">' + esc(mun) + ' · Rías Baixas</p>',
+'  <h1>' + h1html + '</h1>',
+'  <p class="sub">' + esc(intro) + '</p>',
+'  <div class="acts">',
+'    <a class="btn lg" href="' + WA + '" target="_blank" rel="noopener">' + BUBBLE + ' Mándame una foto</a>',
+'    <a class="btn ghost lg" href="/">Ver todos los trabajos</a>',
+'    <span class="micro">Contesto el mismo día</span>',
+'  </div>',
+'</div></header>',
+'',
+'<div class="ecoband"><div class="wrap">',
+'  <b>Sin químicos</b><i>·</i><b>Sin disolventes</b><i>·</i><b>Sin arena</b><i>·</i><b>Sin agua</b><i>·</i><b>Sin residuo que gestionar</b>',
+'</div></div>',
+'',
+'<section><div class="wrap">',
+'  <div class="prose">',
+'    ' + body($("cuerpo").value),
+'  </div>',
+'</div></section>',
+'',
+(figs ? [
+'<section><div class="wrap">',
+'  <p class="lab">Antes y después</p>',
+'  <div class="grid">',
+figs,
+'  </div>',
+'  <p class="note">Ejemplos de resultados obtenidos con esta técnica.</p>',
+'</div></section>',
+''].join("\n") : ''),
+'<section class="contact"><div class="wrap">',
+'  <p class="lab">Presupuesto</p>',
+'  <h2>Mándame una foto</h2>',
+'  <p>Una foto de la pieza, dónde está y qué quieres quitarle. Contesto el mismo día, sin compromiso y sin venderte nada.</p>',
+'  <div class="card">',
+'    <p class="k">WhatsApp y teléfono</p>',
+'    <p class="num">619 20 05 88</p>',
+'    <div class="row"><a class="btn" href="' + WA + '" target="_blank" rel="noopener">' + BUBBLE + ' Abrir WhatsApp</a></div>',
+'  </div>',
+'  <p class="zones">Vigo · Nigrán · Baiona · Gondomar · O Porriño · Mos · Redondela · Moaña · Cangas · Bueu · Marín · Pontevedra · Sanxenxo</p>',
+'</div></section>',
+'',
+'<footer><div class="wrap">',
+'  <p><strong>Lasergal</strong> · Limpieza láser ecológica · WhatsApp 619 20 05 88 · <a href="/">Portada</a></p>',
+'  <p>Las imágenes de esta página son ejemplos de resultados obtenidos con esta técnica.</p>',
+'</div></footer>',
+'',
+'<div class="wa">',
+'  <div class="wa-msg"><strong>Mándanos una foto</strong><span>y te tasamos la pieza sin compromiso</span></div>',
+'  <a class="wa-btn" href="' + WA + '" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp al 619 20 05 88"><span class="wa-ring"></span>' + BUBBLE + '</a>',
+'</div>',
+'',
+'</body>',
+'</html>',
+''].join("\n");
+  }
+
+  function gauge(el, n, lo, hi){
+    el.className = "count " + (n === 0 ? "" : n < lo ? "warn" : n > hi ? "bad" : "ok");
+    el.querySelector("b").textContent = n;
+  }
+
+  function render(){
+    var slug = slugify($("slug").value);
+    $("p-slug").textContent = slug;
+    $("urlpre").textContent = "limpiezaslasergal.es/" + slug + ".html";
+    $("fname").textContent = slug + ".html";
+    var t = $("mtitle").value.trim(), d = $("mdesc").value.trim();
+    $("p-title").textContent = t || "Metatítulo de la página";
+    $("p-desc").textContent = d || "Aquí irá la metadescripción.";
+    gauge($("c-title"), t.length, 35, 60);
+    gauge($("c-desc"), d.length, 120, 155);
+    $("c-title-n").textContent = t.length > 60 ? "Google lo va a cortar" : t.length < 35 && t.length ? "Se te queda corto" : "Entre 35 y 60";
+    $("c-desc-n").textContent = d.length > 155 ? "Se corta en los resultados" : d.length < 120 && d.length ? "Aprovecha el espacio" : "Entre 120 y 155";
+    $("code").value = build();
+    try{
+      var st = {};
+      ids.forEach(function(i){ st[i] = $(i).value; });
+      st._p = Array.prototype.slice.call(pics.querySelectorAll("input:checked")).map(function(i){ return i.value; });
+      localStorage.setItem("lasergal.gen", JSON.stringify(st));
+    }catch(e){}
+  }
+
+  try{
+    var saved = JSON.parse(localStorage.getItem("lasergal.gen") || "null");
+    if(saved){
+      ids.forEach(function(i){ if(typeof saved[i] === "string") $(i).value = saved[i]; });
+      if(saved._p) pics.querySelectorAll("input").forEach(function(i){ i.checked = saved._p.indexOf(i.value) >= 0; });
+    }
+  }catch(e){}
+
+  ids.forEach(function(i){ $(i).addEventListener("input", render); });
+  pics.addEventListener("change", render);
+
+  function copyTo(btn, text){
+    var orig = btn.textContent;
+    function done(m){ btn.textContent = m; setTimeout(function(){ btn.textContent = orig; }, 1700); }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ done("Copiado"); }, function(){ fall(); });
+      } else { fall(); }
+    }catch(e){ fall(); }
+    function fall(){
+      var ta = $("code");
+      ta.value = text; ta.focus(); ta.select();
+      try{ document.execCommand("copy"); done("Copiado"); }catch(e2){ done("Selecciónalo y copia"); }
+      render();
+    }
+  }
+
+  $("copy").addEventListener("click", function(){ copyTo(this, $("code").value); });
+  $("copysm").addEventListener("click", function(){
+    var slug = slugify($("slug").value);
+    var hoy = new Date().toISOString().slice(0,10);
+    copyTo(this,
+      "  <url>\n    <loc>" + SITE + "/" + slug + ".html</loc>\n    <lastmod>" + hoy +
+      "</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>");
+  });
+
+  render();
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(i){ return document.getElementById(i); };
+  var tok = $("tok"), repo = $("repo"), log = $("log"), btn = $("pub"), SITE = "https://limpiezaslasergal.es";
+  var armed = false;
+
+  try{
+    var a = localStorage.getItem("lasergal.tok"); if(a) tok.value = a;
+    var b = localStorage.getItem("lasergal.repo"); if(b) repo.value = b;
+  }catch(e){}
+  function remember(){
+    try{
+      localStorage.setItem("lasergal.tok", tok.value.trim());
+      localStorage.setItem("lasergal.repo", repo.value.trim());
+    }catch(e){}
+  }
+  tok.addEventListener("change", remember);
+  repo.addEventListener("change", remember);
+  $("forget").addEventListener("click", function(){
+    tok.value = "";
+    try{ localStorage.removeItem("lasergal.tok"); }catch(e){}
+    say("ok", "Llave borrada de este navegador.");
+  });
+
+  function say(cls, txt){
+    var d = document.createElement("div");
+    d.className = cls; d.textContent = txt;
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+  }
+  function b64(str){
+    var by = new TextEncoder().encode(str), s = "", C = 0x8000;
+    for(var i = 0; i < by.length; i += C) s += String.fromCharCode.apply(null, by.subarray(i, i + C));
+    return btoa(s);
+  }
+  function unb64(x){
+    var bin = atob(String(x).replace(/\s/g, "")), a = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(a);
+  }
+  function api(path, opts){
+    opts = opts || {};
+    return fetch("https://api.github.com/repos/" + repo.value.trim() + "/contents/" + path, {
+      method: opts.method || "GET",
+      headers: {
+        "Authorization": "Bearer " + tok.value.trim(),
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+  }
+  function reset(){ armed = false; btn.textContent = "Publicar la página"; btn.disabled = false; }
+
+  async function run(){
+    var file = $("fname").textContent.trim();
+    var html = $("code").value;
+    if(!tok.value.trim()){ say("er", "Falta la llave de GitHub. Mira el desplegable de abajo."); return; }
+    if(!/^[a-z0-9-]+\.html$/.test(file)){ say("er", "El nombre del archivo no vale: " + file); return; }
+    btn.disabled = true;
+    log.innerHTML = "";
+    try{
+      say("i", "Comprobando " + file + "…");
+      var r = await api(encodeURIComponent(file) + "?ref=main");
+      var sha = null;
+      if(r.status === 401){ say("er", "La llave no vale o ha caducado. Haz otra en GitHub."); return reset(); }
+      if(r.status === 403){ say("er", "La llave no tiene permiso de escritura sobre el repositorio."); return reset(); }
+      if(r.status === 200){
+        sha = (await r.json()).sha;
+        if(!armed){
+          say("er", "Ya existe una página con ese nombre.");
+          say("i", "Si quieres sustituirla, vuelve a pulsar el botón.");
+          armed = true; btn.textContent = "Sí, sustituirla"; btn.disabled = false;
+          return;
+        }
+        say("i", "Sustituyendo la que había.");
+      } else if(r.status === 404){
+        say("i", "Es una página nueva.");
+      } else {
+        say("er", "GitHub respondió " + r.status + "."); return reset();
+      }
+
+      say("i", "Subiendo la página…");
+      var p = await api(encodeURIComponent(file), { method: "PUT", body: {
+        message: (sha ? "Actualiza " : "Nueva página ") + file,
+        content: b64(html), branch: "main", sha: sha || undefined } });
+      if(!p.ok){ say("er", "No se pudo subir (" + p.status + "): " + (await p.text()).slice(0, 180)); return reset(); }
+      say("ok", "Página subida.");
+
+      say("i", "Actualizando el sitemap…");
+      var sm = await api("sitemap.xml?ref=main");
+      if(sm.status === 200){
+        var sj = await sm.json(), xml = unb64(sj.content), loc = SITE + "/" + file;
+        if(xml.indexOf("<loc>" + loc + "</loc>") >= 0){
+          say("ok", "El sitemap ya la tenía.");
+        } else {
+          var hoy = new Date().toISOString().slice(0, 10);
+          xml = xml.replace("</urlset>",
+            "  <url>\n    <loc>" + loc + "</loc>\n    <lastmod>" + hoy +
+            "</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>");
+          var sp = await api("sitemap.xml", { method: "PUT", body: {
+            message: "Sitemap: " + file, content: b64(xml), branch: "main", sha: sj.sha } });
+          say(sp.ok ? "ok" : "er", sp.ok ? "Sitemap actualizado." : "El sitemap no se pudo actualizar, hazlo a mano.");
+        }
+      } else {
+        say("er", "No encuentro sitemap.xml en el repositorio.");
+      }
+
+      say("ok", "Listo. En un minuto estará en " + SITE + "/" + file);
+      say("i", "Acuérdate de pedir la indexación en Search Console.");
+    }catch(err){
+      say("er", "No se pudo conectar con GitHub: " + err.message);
+    }
+    reset();
+  }
+
+  btn.addEventListener("click", run);
+})();
+</script>
+
+</body>
+</html>
